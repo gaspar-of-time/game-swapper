@@ -102,7 +102,6 @@ def prestart():
     kill()
     if(update_command is not None):
         try:
-            await client.change_presence(activity=discord.Game(name="UPDATING!"))
             running = subprocess.Popen(
                 str(update_command),
                 start_new_session=True, shell=True)
