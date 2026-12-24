@@ -5,17 +5,19 @@ import os
 import signal
 import atexit
 running = None
-env = os.environ.copy()
+GUILD_ID = None
+BOT_ID = None
+update_command = None
 
 def setup():
     try:
+        #Read each line of the ini and update the parameters from it.
         with open("./bot.ini", "r") as cfg:
             for line in cfg:
                 temp = line.split("=")
                 if ((temp[0] or temp[1]) is not None):
                     temp[1] = temp[1].replace("\n", "")
                     temp[0] = temp[0].replace(" ", "")
-                    print(temp)
                     match temp[0]:
                         case "GUILD_ID":
                             global MY_GUILD
@@ -27,9 +29,11 @@ def setup():
                             global update_command
                             update_command = temp[1]
     except:
+        #If it fails to read the ini then terminate the program.
         print("Failed to read config file. Stopping.")
         quit()
     try:
+        #Read each game and command from the csv
         with open("./games.csv") as games:
                 global name
                 global command
@@ -47,12 +51,23 @@ def setup():
                     if ((temp[0] or temp[1]) is not None):
                         name.append(temp[0])
                         command.append(temp[1])
+
+                #If the list from the csv is empty then stop the program.
+                if(not name):
+                    print("There are no games in the games file. Stopping.")
+                    quit()
+
+                #Sort the commands for neatness
                 for x in sorted(name):
                     choices.append(app_commands.Choice(name=str(x),value=(x)))
     except:
         print("Failed to read games file. Stopping")
         quit()
+
+#Run the just defined setup function
 setup()
+
+#Discord.py setup
 class MyClient(discord.Client):
     # Suppress error on the User attribute being None since it fills up later
     user: discord.ClientUser
@@ -81,38 +96,39 @@ intents = discord.Intents.default()
 client = MyClient(intents=intents)
 
 
-
+#This function runs before starting any game, stops the running game and runs the update_command if provided.
 def prestart():
     global running
-    if (running is not None):
-        print("Killing game.")
-        os.killpg(os.getpgid(running.pid), signal.SIGINT)
-        running.wait()
-    print(str(update_command))
-    running = subprocess.Popen(
-        str(update_command),
-        start_new_session=True, shell=True)
-    running.wait()
-    running = None
+    kill()
+    if(update_command is not None):
+        try:
+            await client.change_presence(activity=discord.Game(name="UPDATING!"))
+            running = subprocess.Popen(
+                str(update_command),
+                start_new_session=True, shell=True)
+            running.wait()
+            running = None
+        except:
+            print("Failed to run update command.")
 
-
+#Stops the running game, self explanitory.
 def kill():
+    global running
     if (running is not None):
         print("Killing game.")
         os.killpg(os.getpgid(running.pid), signal.SIGINT)
         running.wait()
+        running = None
 
+#Registers for atexit in order to stop the currently running game when the bot is stopped.
 atexit.register(kill)
 
-@client.tree.command()
+@client.tree.command(name="stop", description="Stops the currently running game.")
 async def stop(interaction: discord.Interaction):
-    """Stops currently running game."""
-    global running
+    #So discord doesn't timeout the response, tell it to defer
     await interaction.response.defer()
-    prestart()
     try:
         kill()
-        running = None
     except:
         await interaction.response.send_message('Failed.')
         return
@@ -120,17 +136,12 @@ async def stop(interaction: discord.Interaction):
     await interaction.followup.send('Stopped currently running game.')
 
 
-@client.event
-async def on_ready():
-    print(f'Logged in as {client.user} (ID: {client.user.id})')
-    print('------')
-    await client.change_presence(activity=discord.Game(name="NOTHING!"))
-
 
 @client.tree.command(name="start", description="Starts specified game.")
 @app_commands.describe(game="The game to start.")
 @app_commands.choices(game=choices)
 async def start_game(interaction: discord.Interaction, game: str) -> None:
+    #Get the index of the command
     index = name.index(game)
     global running
     await interaction.response.defer()
@@ -147,5 +158,10 @@ async def start_game(interaction: discord.Interaction, game: str) -> None:
     await interaction.followup.send(f'{game} started.')
     await client.change_presence(activity=discord.Game(game))
 
+@client.event
+async def on_ready():
+    print(f'Logged in as {client.user} (ID: {client.user.id})')
+    print('------')
+    await client.change_presence(activity=discord.Game(name="NOTHING!"))
 
 client.run(str(BOT_ID))
