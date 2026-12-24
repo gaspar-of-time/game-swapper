@@ -7,7 +7,7 @@ Proudly made without the use of Generative AI.
 >[!Warning]
 >Tested on Python 3.13.5 on Debian 13 Linux, it may not work on other Python versions and likely will not work on non-Linux OS.  
 ### Installation
-  Simply follow the installation instructions of discord.py which can be found [here](https://github.com/Rapptz/discord.py#installing).
+  Simply follow the installation instructions for discord.py without voice support, which can be found [here](https://github.com/Rapptz/discord.py#installing).
 ### Setup bot.ini
 Put your Discord server's Server ID (which can be obtained by right clicking on your server with your client set to developer mode) and your Discord bot's token into a bot.ini file, following the format shown in the example.bot.ini file. Optionally you can also add an update command to your bot.ini, which is run before each game start.  
 
