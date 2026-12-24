@@ -18,7 +18,8 @@ Put your Discord server's Server ID (which can be obtained by right clicking on 
 ```UPDATE_COMMAND = /usr/games/steamcmd +runscript ./example.txt```
 ### Setup games.csv
 >[!Warning]
->Discord only supports up to 25 entries in a parameter list, due to this only 25 games are supported.  
+>Discord only supports up to 25 entries in a parameter list, due to this only 25 games are supported.
+
 To add games to the bot: put the game's name and the command to run the game in a games.csv file, following the formatting shown in example.games.csv. Each game should be on its own line.  
   
 **games.csv Example:**  
