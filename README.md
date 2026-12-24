@@ -2,6 +2,7 @@
 ### Made using [discord.py](https://github.com/Rapptz/discord.py)
 A tool for changing the currently running game on a server, via a discord bot.  
 This was initially made for my personal server but was refactored to be usable by anyone.  
+Proudly made without the use of Generative AI.
 ## Setup
 >[!Warning]
 >Tested on Python 3.13.5 on Debian 13 Linux, it may not work on other Python versions and likely will not work on non-Linux OS.  
