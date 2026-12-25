@@ -154,8 +154,8 @@ async def start_game(interaction: discord.Interaction, game: str) -> None:
     except:
         await interaction.followup.send(f'Failed to start {game}.')
         return
-    await interaction.followup.send(f'{game} started.')
     await client.change_presence(activity=discord.Game(game))
+    await interaction.followup.send(f'{game} started.')
 
 @client.event
 async def on_ready():
